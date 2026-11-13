@@ -2,6 +2,7 @@ import express, { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
 import { Situations } from "../entity/Situations";
 import { PaginationServices } from "../services/PaginationServices";
+import { Not } from "typeorm";
 import * as yup from "yup";
 
 const Router = express.Router();
@@ -61,6 +62,16 @@ Router.post("/situations", async (req: Request, res: Response) => {
         await schema.validate(data, { abortEarly: false });
 
         const newSituationRepository = AppDataSource.getRepository(Situations);
+
+        const existingSituation = await newSituationRepository.findOneBy({ nameSituation: data.nameSituation });
+        if (existingSituation) {
+            res.status(400).json({
+                error: true,
+                message: "Já existe uma situação com esse nome."
+            });
+            return;
+        }
+
         const newSituation = newSituationRepository.create(data);
         await newSituationRepository.save(newSituation);
 
@@ -96,17 +107,33 @@ Router.put("/situations/:id", async (req: Request, res: Response) => {
         await schema.validate(data, { abortEarly: false });
 
         const situationRepository = AppDataSource.getRepository(Situations);
+
         const situations = await situationRepository.findOneBy({ id: parseInt(String(id), 10) });
 
         if (!situations) {
             res.status(404).send("Situação não encontrada.");
             return;
         }
-        
+
+        const existingSituation = await situationRepository.findOne({
+            where: {
+                nameSituation: data.nameSituation,
+                id: Not(situations.id)
+            }
+        });
+
+        if (existingSituation) {
+            res.status(400).json({
+                error: true,
+                message: "Já existe uma situação com esse nome."
+            });
+            return;
+        }
+
         situationRepository.merge(situations, data);
         const updatedSituation = await situationRepository.save(situations);
 
-        res.status(200).json(situations);
+        res.status(200).json(updatedSituation);
         
 
     } catch (error) {
