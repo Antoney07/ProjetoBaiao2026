@@ -40,6 +40,7 @@ const express_1 = __importDefault(require("express"));
 const data_source_1 = require("../data-source");
 const Situations_1 = require("../entity/Situations");
 const PaginationServices_1 = require("../services/PaginationServices");
+const typeorm_1 = require("typeorm");
 const yup = __importStar(require("yup"));
 const Router = express_1.default.Router();
 Router.get("/situations", async (req, res) => {
@@ -86,6 +87,14 @@ Router.post("/situations", async (req, res) => {
         });
         await schema.validate(data, { abortEarly: false });
         const newSituationRepository = data_source_1.AppDataSource.getRepository(Situations_1.Situations);
+        const existingSituation = await newSituationRepository.findOneBy({ nameSituation: data.nameSituation });
+        if (existingSituation) {
+            res.status(400).json({
+                error: true,
+                message: "Já existe uma situação com esse nome."
+            });
+            return;
+        }
         const newSituation = newSituationRepository.create(data);
         await newSituationRepository.save(newSituation);
         res.status(201).json({
@@ -120,9 +129,22 @@ Router.put("/situations/:id", async (req, res) => {
             res.status(404).send("Situação não encontrada.");
             return;
         }
+        const existingSituation = await situationRepository.findOne({
+            where: {
+                nameSituation: data.nameSituation,
+                id: (0, typeorm_1.Not)(situations.id)
+            }
+        });
+        if (existingSituation) {
+            res.status(400).json({
+                error: true,
+                message: "Já existe uma situação com esse nome."
+            });
+            return;
+        }
         situationRepository.merge(situations, data);
         const updatedSituation = await situationRepository.save(situations);
-        res.status(200).json(situations);
+        res.status(200).json(updatedSituation);
     }
     catch (error) {
         if (error instanceof yup.ValidationError) {
