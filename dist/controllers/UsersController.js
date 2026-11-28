@@ -41,6 +41,8 @@ const data_source_1 = require("../data-source");
 const Users_1 = require("../entity/Users");
 const PaginationServices_1 = require("../services/PaginationServices");
 const yup = __importStar(require("yup"));
+// @ts-ignore - bcrypt provides runtime types through its package/bindings in this project
+const bcrypt_1 = __importDefault(require("bcrypt"));
 const Router = express_1.default.Router();
 Router.get("/users", async (req, res) => {
     try {
@@ -111,12 +113,38 @@ Router.put("/users/:id", async (req, res) => {
             return;
         }
         userRepository.merge(user, data);
+        data.password = await bcrypt_1.default.hash(data.password, 10);
         const updatedUser = await userRepository.save(user);
         res.status(200).json(user);
     }
     catch (error) {
         console.error(error);
         res.status(500).send("Erro ao atualizar usuário.");
+        return;
+    }
+});
+Router.put("/users/:id/password", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { password } = req.body;
+        const schema = yup.object().shape({
+            password: yup.string().required("O campo senha é obrigatório.").min(6, "A senha deve ter no mínimo 6 caracteres."),
+        });
+        await schema.validate({ password }, { abortEarly: false });
+        const userRepository = data_source_1.AppDataSource.getRepository(Users_1.Users);
+        const user = await userRepository.findOneBy({ id: parseInt(String(id), 10) });
+        if (!user) {
+            res.status(404).send("Usuário não encontrado.");
+            return;
+        }
+        user.password = await bcrypt_1.default.hash(password, 10);
+        await userRepository.merge(user, { password: user.password });
+        await userRepository.save(user);
+        res.status(200).json({ message: "Senha atualizada com sucesso!" });
+    }
+    catch (error) {
+        console.error(error);
+        res.status(500).send("Erro ao atualizar senha.");
         return;
     }
 });

@@ -4,6 +4,8 @@ import { Users } from "../entity/Users";
 import { PaginationServices } from "../services/PaginationServices";
 import * as yup from "yup";
 import { Not } from "typeorm";
+// @ts-ignore - bcrypt provides runtime types through its package/bindings in this project
+import bcrypt from "bcrypt";
 
 
 const Router = express.Router();
@@ -62,7 +64,11 @@ Router.post("/users", async (req, res) => {
 
         await schema.validate(data, { abortEarly: false });
 
+
         const newUserRepository = AppDataSource.getRepository(Users);
+
+     
+
         const newUser = newUserRepository.create(data);
         await newUserRepository.save(newUser);
 
@@ -89,12 +95,46 @@ Router.put("/users/:id", async (req, res) => {
         }
 
         userRepository.merge(user, data);
+
+        data.password = await bcrypt.hash(data.password, 10);
+
         const updatedUser = await userRepository.save(user);
 
         res.status(200).json(user);
     } catch (error) {
         console.error(error);
         res.status(500).send("Erro ao atualizar usuário.");
+        return;
+    }
+});
+
+Router.put("/users/:id/password", async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { password } = req.body;
+
+        const schema = yup.object().shape({
+            password: yup.string().required("O campo senha é obrigatório.").min(6, "A senha deve ter no mínimo 6 caracteres."),
+        });
+
+        await schema.validate({ password }, { abortEarly: false });
+
+        const userRepository = AppDataSource.getRepository(Users);
+        const user = await userRepository.findOneBy({ id: parseInt(String(id), 10) });
+
+        if (!user) {
+            res.status(404).send("Usuário não encontrado.");
+            return;
+        }
+
+        user.password = await bcrypt.hash(password, 10);
+        await userRepository.merge(user, { password: user.password });
+        await userRepository.save(user);
+
+        res.status(200).json({ message: "Senha atualizada com sucesso!" });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send("Erro ao atualizar senha.");
         return;
     }
 });
