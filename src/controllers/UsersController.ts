@@ -53,6 +53,15 @@ Router.post("/users", async (req, res) => {
     try {
         const data = req.body;
 
+        const schema = yup.object().shape({
+            name: yup.string().required("O campo nome é obrigatório."),
+            email: yup.string().email("O campo email deve ser um e-mail válido.").required("O campo email é obrigatório."),
+            password: yup.string().required("O campo senha é obrigatório.").min(6, "A senha deve ter no mínimo 6 caracteres."),
+            situationId: yup.number().required("O campo situação é obrigatório.")
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
         const newUserRepository = AppDataSource.getRepository(Users);
         const newUser = newUserRepository.create(data);
         await newUserRepository.save(newUser);

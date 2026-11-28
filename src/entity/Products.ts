@@ -11,6 +11,9 @@ export class Products {
     name!: string
 
     @Column({ unique: true })
+    slug!: string
+
+    @Column({ unique: true })
     email!: string
 
     @ManyToOne(() => ProductSituations, (productSituation) => productSituation.products)

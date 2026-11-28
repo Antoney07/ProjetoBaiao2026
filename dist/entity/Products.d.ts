@@ -3,6 +3,7 @@ import { ProductSituations } from "./ProductSituations";
 export declare class Products {
     id: number;
     name: string;
+    slug: string;
     email: string;
     productSituation: ProductSituations;
     productCategory: ProductCategories;
