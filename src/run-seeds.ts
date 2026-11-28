@@ -2,6 +2,7 @@ import { AppDataSource } from "./data-source";
 import { CreateSituationsSeeds } from "./seeds/CreateSituationsSeeds";
 import { CreateProductSituationsSeeds } from "./seeds/CreateProductSituationsSeeds";
 import { CreateProductCategoriesSeeds } from "./seeds/CreateProductCategoriesSeeds";
+import CreateUserSeeds from "./seeds/CreateUserSeeds";
 
 const runSeeds = async () => {
     console.log("Iniciando execução das seeds...");
@@ -13,7 +14,10 @@ const runSeeds = async () => {
         const situationSeeds = new CreateSituationsSeeds();
         await situationSeeds.run(AppDataSource);
 
-        const productSituationSeeds = new CreateProductSituationsSeeds();
+        const userSeeds = new CreateUserSeeds();
+        await userSeeds.run(AppDataSource);
+
+        const productSituationSeeds = new CreateProductSituationsSeeds();   
         await productSituationSeeds.run(AppDataSource);
 
         const productCategorySeeds = new CreateProductCategoriesSeeds();
