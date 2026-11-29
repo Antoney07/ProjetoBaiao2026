@@ -18,7 +18,11 @@ Router.post("/", async (req: Request, res: Response) => {
         res.status(200).json({ message: "Login realizado com sucesso.", user: userData });
 
     } catch (error: any) {
-        res.status(401).send("Erro de login.");
+        res.status(401).json({
+            message: error.message || "Erro ao realizar login.",
+            error: true
+        });
+        return;
     }
 });
 

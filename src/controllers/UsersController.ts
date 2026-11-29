@@ -7,11 +7,12 @@ import { Not } from "typeorm";
 // @ts-ignore - bcrypt provides runtime types through its package/bindings in this project
 import bcrypt from "bcrypt";
 
+import {verifyToken} from "../middleware/authMiddleware";
 
 const Router = express.Router();
 
 
-Router.get("/users", async (req, res) => {
+Router.get("/users", verifyToken, async (req, res) => {
     try {
         const userRepository = AppDataSource.getRepository(Users);
 

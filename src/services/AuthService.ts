@@ -1,6 +1,9 @@
 import {AppDataSource} from "../data-source";
 import { Users } from "../entity/Users";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 export class AuthService {
 
