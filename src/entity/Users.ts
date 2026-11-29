@@ -1,4 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm"
+// @ts-ignore: bcrypt requires its package and the corresponding TypeScript declarations
+import * as bcrypt from "bcrypt"
 import { Situations } from "./Situations"
 
 @Entity("users")
@@ -24,4 +26,8 @@ export class Users {
 
     @Column({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" })
     updatedAt!: Date;
+
+    async comparePassword(password: string): Promise<boolean> {
+        return bcrypt.compare(password, this.password);
+    }
 }
