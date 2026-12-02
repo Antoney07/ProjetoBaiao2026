@@ -43,8 +43,9 @@ const PaginationServices_1 = require("../services/PaginationServices");
 const yup = __importStar(require("yup"));
 // @ts-ignore - bcrypt provides runtime types through its package/bindings in this project
 const bcrypt_1 = __importDefault(require("bcrypt"));
+const authMiddleware_1 = require("../middleware/authMiddleware");
 const Router = express_1.default.Router();
-Router.get("/users", async (req, res) => {
+Router.get("/users", authMiddleware_1.verifyToken, async (req, res) => {
     try {
         const userRepository = data_source_1.AppDataSource.getRepository(Users_1.Users);
         const page = Number(req.query.page) || 1;
