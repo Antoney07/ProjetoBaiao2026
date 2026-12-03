@@ -7,6 +7,7 @@ const express_1 = __importDefault(require("express"));
 const data_source_1 = require("../data-source");
 const Products_1 = require("../entity/Products");
 const PaginationServices_1 = require("../services/PaginationServices");
+const slugify_1 = __importDefault(require("slugify"));
 const Router = express_1.default.Router();
 Router.get("/products", async (req, res) => {
     try {
@@ -46,6 +47,7 @@ Router.get("/products/:id", async (req, res) => {
 Router.post("/products", async (req, res) => {
     try {
         const data = req.body;
+        data.slug = (0, slugify_1.default)(String(data.name ?? ""), { lower: true, strict: true });
         const newProductRepository = data_source_1.AppDataSource.getRepository(Products_1.Products);
         const newProduct = newProductRepository.create(data);
         await newProductRepository.save(newProduct);
@@ -68,6 +70,9 @@ Router.put("/products/:id", async (req, res) => {
         if (!product) {
             res.status(404).send("Produto não encontrado.");
             return;
+        }
+        if (data.name) {
+            data.slug = (0, slugify_1.default)(String(data.name), { lower: true, strict: true });
         }
         productRepository.merge(product, data);
         const updatedProduct = await productRepository.save(product);

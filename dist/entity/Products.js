@@ -17,7 +17,9 @@ let Products = class Products {
     id;
     name;
     slug;
-    email;
+    description;
+    // O MySQL devolve DECIMAL como texto; o transformer converte para number.
+    price;
     productSituation;
     productCategory;
     createdAt;
@@ -37,9 +39,21 @@ __decorate([
     __metadata("design:type", String)
 ], Products.prototype, "slug", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ unique: true }),
+    (0, typeorm_1.Column)({ type: "longtext" }),
     __metadata("design:type", String)
-], Products.prototype, "email", void 0);
+], Products.prototype, "description", void 0);
+__decorate([
+    (0, typeorm_1.Column)({
+        type: "decimal",
+        precision: 10,
+        scale: 2,
+        transformer: {
+            to: (value) => value,
+            from: (value) => (value === null || value === undefined ? value : parseFloat(value)),
+        },
+    }),
+    __metadata("design:type", Number)
+], Products.prototype, "price", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => ProductSituations_1.ProductSituations, (productSituation) => productSituation.products),
     (0, typeorm_1.JoinColumn)({ name: "productSituationId" }),

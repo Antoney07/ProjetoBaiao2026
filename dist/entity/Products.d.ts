@@ -4,7 +4,8 @@ export declare class Products {
     id: number;
     name: string;
     slug: string;
-    email: string;
+    description: string;
+    price: number;
     productSituation: ProductSituations;
     productCategory: ProductCategories;
     createdAt: Date;

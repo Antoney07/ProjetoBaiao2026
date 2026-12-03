@@ -56,9 +56,16 @@ let Users = class Users {
     situation;
     createdAt;
     updatedAt;
+    // Guarda a senha (já criptografada) como veio do banco, para só
+    // criptografar de novo quando ela realmente for alterada.
+    loadedPassword;
+    storeLoadedPassword() {
+        this.loadedPassword = this.password;
+    }
     async hashPassword() {
-        if (this.password) {
+        if (this.password && this.password !== this.loadedPassword) {
             this.password = await bcrypt.hash(this.password, 10);
+            this.loadedPassword = this.password;
         }
     }
     async comparePassword(password) {
@@ -83,8 +90,8 @@ __decorate([
     __metadata("design:type", String)
 ], Users.prototype, "password", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ unique: true }),
-    __metadata("design:type", String)
+    (0, typeorm_1.Column)({ type: "varchar", length: 255, nullable: true, unique: true }),
+    __metadata("design:type", Object)
 ], Users.prototype, "recoverPassword", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => Situations_1.Situations, (situation) => situation.users),
@@ -99,6 +106,12 @@ __decorate([
     (0, typeorm_1.Column)({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" }),
     __metadata("design:type", Date)
 ], Users.prototype, "updatedAt", void 0);
+__decorate([
+    (0, typeorm_1.AfterLoad)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], Users.prototype, "storeLoadedPassword", null);
 __decorate([
     (0, typeorm_1.BeforeInsert)(),
     (0, typeorm_1.BeforeUpdate)(),

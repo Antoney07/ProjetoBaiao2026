@@ -2,6 +2,7 @@ import express from "express";
 import { AppDataSource } from "../data-source";
 import { Products } from "../entity/Products";
 import { PaginationServices } from "../services/PaginationServices";
+import slugify from "slugify";
 
 const Router = express.Router();
 
@@ -48,6 +49,7 @@ Router.get("/products/:id", async (req, res) => {
 Router.post("/products", async (req, res) => {
     try {
         const data = req.body;
+        data.slug = slugify(String(data.name ?? ""), { lower: true, strict: true });
 
         const newProductRepository = AppDataSource.getRepository(Products);
         const newProduct = newProductRepository.create(data);
@@ -73,6 +75,10 @@ Router.put("/products/:id", async (req, res) => {
         if (!product) {
             res.status(404).send("Produto não encontrado.");
             return;
+        }
+
+        if (data.name) {
+            data.slug = slugify(String(data.name), { lower: true, strict: true });
         }
 
         productRepository.merge(product, data);

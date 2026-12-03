@@ -1,6 +1,6 @@
 import { MigrationInterface, QueryRunner, TableColumn } from "typeorm";
 
-export class AddRecoverPasswordToUsers1796173280863 implements MigrationInterface {
+export class AddRecoverPasswordToUsers1789085363453 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.addColumn("users", new TableColumn({

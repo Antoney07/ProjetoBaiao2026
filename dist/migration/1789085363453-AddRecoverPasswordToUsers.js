@@ -1,8 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AddRecoverPasswordToUsers1796173280863 = void 0;
+exports.AddRecoverPasswordToUsers1789085363453 = void 0;
 const typeorm_1 = require("typeorm");
-class AddRecoverPasswordToUsers1796173280863 {
+class AddRecoverPasswordToUsers1789085363453 {
     async up(queryRunner) {
         await queryRunner.addColumn("users", new typeorm_1.TableColumn({
             name: "recoverPassword",
@@ -17,5 +17,5 @@ class AddRecoverPasswordToUsers1796173280863 {
         await queryRunner.dropColumn("users", "recoverPassword");
     }
 }
-exports.AddRecoverPasswordToUsers1796173280863 = AddRecoverPasswordToUsers1796173280863;
+exports.AddRecoverPasswordToUsers1789085363453 = AddRecoverPasswordToUsers1789085363453;
 //# sourceMappingURL=1789085363453-AddRecoverPasswordToUsers.js.map

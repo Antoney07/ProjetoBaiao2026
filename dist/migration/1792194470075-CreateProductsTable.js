@@ -17,7 +17,23 @@ class CreateProductsTable1792194470075 {
                 {
                     name: "name",
                     type: "varchar",
-                    length: "255"
+                    length: "255",
+                },
+                {
+                    name: "slug",
+                    type: "varchar",
+                    length: "255",
+                    isUnique: true,
+                },
+                {
+                    name: "description",
+                    type: "longtext",
+                },
+                {
+                    name: "price",
+                    type: "decimal",
+                    precision: 10,
+                    scale: 2,
                 },
                 {
                     name: "productSituationId",
