@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaginationServices = void 0;
 class PaginationServices {
-    static async paginate(repository, page = 1, limit = 10, order = {}, relations = {}) {
+    static async paginate(repository, page = 1, limit = 10, order = {}, relations) {
         const totalRecords = await repository.count();
         if (totalRecords === 0) {
             return { error: false, data: [], currentPage: 1, lastPage: 1, totalRecords: 0 };
@@ -16,7 +16,9 @@ class PaginationServices {
             skip: offset,
             take: limit,
             order,
-            relations
+            ...(relations
+                ? { relations: relations }
+                : {})
         });
         return {
             error: false,

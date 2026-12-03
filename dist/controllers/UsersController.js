@@ -50,7 +50,7 @@ Router.get("/users", authMiddleware_1.verifyToken, async (req, res) => {
         const userRepository = data_source_1.AppDataSource.getRepository(Users_1.Users);
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 10;
-        const result = await PaginationServices_1.PaginationServices.paginate(userRepository, page, limit, { id: "DESC" }, { situation: true });
+        const result = await PaginationServices_1.PaginationServices.paginate(userRepository, page, limit, { id: "DESC" }, ["situation"]);
         res.status(200).json(result);
         return;
     }
@@ -66,7 +66,10 @@ Router.get("/users/:id", async (req, res) => {
     try {
         const { id } = req.params;
         const userRepository = data_source_1.AppDataSource.getRepository(Users_1.Users);
-        const user = await userRepository.findOne({ where: { id: parseInt(String(id), 10) }, relations: { situation: true } });
+        const user = await userRepository.findOne({
+            relations: { situation: true },
+            where: { id: parseInt(String(id), 10) }
+        });
         if (!user) {
             res.status(404).send("Usuário não encontrado.");
             return;

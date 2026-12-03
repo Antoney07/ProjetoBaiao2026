@@ -12,7 +12,7 @@ Router.get("/products", async (req, res) => {
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 10;
 
-const result = await PaginationServices.paginate(productRepository, page, limit, { id: "DESC" }, { productSituation: true, productCategory: true });
+const result = await PaginationServices.paginate(productRepository, page, limit, { id: "DESC" }, ["productSituation", "productCategory"]);
 
         res.status(200).json(result);
         return;
