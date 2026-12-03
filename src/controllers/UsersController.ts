@@ -97,8 +97,6 @@ Router.put("/users/:id", async (req, res) => {
 
         userRepository.merge(user, data);
 
-        data.password = await bcrypt.hash(data.password, 10);
-
         const updatedUser = await userRepository.save(user);
 
         res.status(200).json(user);

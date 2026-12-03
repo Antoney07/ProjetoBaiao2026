@@ -56,6 +56,11 @@ let Users = class Users {
     situation;
     createdAt;
     updatedAt;
+    async hashPassword() {
+        if (this.password) {
+            this.password = await bcrypt.hash(this.password, 10);
+        }
+    }
     async comparePassword(password) {
         return bcrypt.compare(password, this.password);
     }
@@ -94,6 +99,13 @@ __decorate([
     (0, typeorm_1.Column)({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" }),
     __metadata("design:type", Date)
 ], Users.prototype, "updatedAt", void 0);
+__decorate([
+    (0, typeorm_1.BeforeInsert)(),
+    (0, typeorm_1.BeforeUpdate)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], Users.prototype, "hashPassword", null);
 exports.Users = Users = __decorate([
     (0, typeorm_1.Entity)("users")
 ], Users);

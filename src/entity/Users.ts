@@ -1,4 +1,4 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn } from "typeorm"
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, BeforeUpdate, BeforeInsert } from "typeorm"
 // @ts-ignore: bcrypt requires its package and the corresponding TypeScript declarations
 import * as bcrypt from "bcrypt"
 import { Situations } from "./Situations"
@@ -29,6 +29,14 @@ export class Users {
 
     @Column({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" })
     updatedAt!: Date;
+
+    @BeforeInsert()
+    @BeforeUpdate()
+    async hashPassword(): Promise<void> {
+        if (this.password) {
+            this.password = await bcrypt.hash(this.password, 10);
+        }
+    }
 
     async comparePassword(password: string): Promise<boolean> {
         return bcrypt.compare(password, this.password);
