@@ -35,8 +35,10 @@ export class PaginationServices {
             skip: offset,
             take: limit,
             order,
-            ...(relations
-                ? { relations: relations as unknown as FindOptionsRelations<T> }
+            // TypeORM 1.x não aceita mais lista de textos em "relations";
+            // converte ["a", "b"] para { a: true, b: true }.
+            ...(relations && relations.length > 0
+                ? { relations: Object.fromEntries(relations.map((r) => [r, true])) as FindOptionsRelations<T> }
                 : {})
         });
 
