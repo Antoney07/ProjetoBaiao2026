@@ -28,7 +28,9 @@
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
+    "mailtrap": "^6.2.1",
     "mysql2": "^3.24.4",
+    "nodemailer": "^10.6.3",
     "reflect-metadata": "^0.2.2",
     "slugify": "^1.6.9",
     "typeorm": "^1.1.1",
@@ -41,6 +43,7 @@
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.2.0",
+    "@types/nodemailer": "^6.4.24",
     "concurrently": "^10.0.5",
     "ts-node": "^10.9.2",
     "typescript": "^7.0.2"
